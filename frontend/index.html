@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkillTest Pro — Online Assessment Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* =========================================
+   CSS VARIABLES & RESET
+   ========================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0a0e1a;
+  --surface:  #111827;
+  --surface2: #1a2234;
+  --border:   #1e2d45;
+  --accent:   #0ea5e9;
+  --accent2:  #06b6d4;
+  --success:  #10b981;
+  --warning:  #f59e0b;
+  --danger:   #ef4444;
+  --text:     #e2e8f0;
+  --muted:    #64748b;
+  --white:    #ffffff;
+  --font:     'IBM Plex Sans', sans-serif;
+  --mono:     'IBM Plex Mono', monospace;
+  --radius:   8px;
+  --shadow:   0 4px 24px rgba(0,0,0,0.4);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* =========================================
+   UTILITIES
+   ========================================= */
+.hidden { display: none !important; }
+.flex   { display: flex; }
+.grid   { display: grid; }
+.center { align-items: center; justify-content: center; }
+.gap-1  { gap: 0.5rem; }
+.gap-2  { gap: 1rem; }
+.gap-3  { gap: 1.5rem; }
+.mt-1   { margin-top: 0.5rem; }
+.mt-2   { margin-top: 1rem; }
+.mt-3   { margin-top: 1.5rem; }
+.w-full { width: 100%; }
+.text-sm { font-size: 0.85rem; }
+.text-xs { font-size: 0.75rem; }
+.font-mono { font-family: var(--mono); }
+.text-muted { color: var(--muted); }
+.text-accent { color: var(--accent); }
+.text-success { color: var(--success); }
+.text-danger  { color: var(--danger); }
+.text-warning { color: var(--warning); }
+
+/* =========================================
+   BUTTONS
+   ========================================= */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.6rem 1.4rem; border-radius: var(--radius); border: none;
+  font-family: var(--font); font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary  { background: var(--accent);   color: #fff; }
+.btn-primary:hover  { background: #0284c7; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(14,165,233,0.35); }
+.btn-success  { background: var(--success);  color: #fff; }
+.btn-success:hover  { background: #059669; }
+.btn-danger   { background: var(--danger);   color: #fff; }
+.btn-danger:hover   { background: #dc2626; }
+.btn-outline  { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+.btn-outline:hover  { background: rgba(14,165,233,0.1); }
+.btn-ghost    { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+.btn-ghost:hover    { background: var(--surface2); }
+.btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+.btn-lg { padding: 0.8rem 2rem; font-size: 1rem; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+/* =========================================
+   FORM ELEMENTS
+   ========================================= */
+.form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+label { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+input, select, textarea {
+  background: var(--surface2); border: 1.5px solid var(--border); border-radius: var(--radius);
+  color: var(--text); padding: 0.65rem 0.9rem; font-family: var(--font); font-size: 0.9rem;
+  transition: border-color 0.2s, box-shadow 0.2s; width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(14,165,233,0.15);
+}
+input::placeholder { color: var(--muted); }
+
+/* =========================================
+   CARDS
+   ========================================= */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.5rem; box-shadow: var(--shadow);
+}
+
+/* =========================================
+   BADGE
+   ========================================= */
+.badge {
+  display: inline-block; padding: 0.2rem 0.6rem; border-radius: 20px;
+  font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.badge-blue    { background: rgba(14,165,233,0.15); color: var(--accent); }
+.badge-green   { background: rgba(16,185,129,0.15); color: var(--success); }
+.badge-yellow  { background: rgba(245,158,11,0.15); color: var(--warning); }
+.badge-red     { background: rgba(239,68,68,0.15);  color: var(--danger); }
+
+/* =========================================
+   TOAST NOTIFICATIONS
+   ========================================= */
+#toast-container {
+  position: fixed; top: 1.2rem; right: 1.2rem; z-index: 9999;
+  display: flex; flex-direction: column; gap: 0.5rem;
+}
+.toast {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 0.8rem 1.2rem;
+  min-width: 280px; max-width: 400px; box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 0.7rem;
+  animation: slideIn 0.3s ease;
+}
+.toast.success { border-left: 3px solid var(--success); }
+.toast.error   { border-left: 3px solid var(--danger); }
+.toast.info    { border-left: 3px solid var(--accent); }
+@keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeOut { to { transform: translateX(120%); opacity: 0; } }
+
+/* =========================================
+   LOADING OVERLAY
+   ========================================= */
+#loading-overlay {
+  position: fixed; inset: 0; background: rgba(10,14,26,0.85);
+  z-index: 9000; display: flex; align-items: center; justify-content: center;
+}
+.spinner {
+  width: 48px; height: 48px; border: 3px solid var(--border);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* =========================================
+   LOGIN PAGE
+   ========================================= */
+#login-page {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 60% 0%, rgba(14,165,233,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 0% 80%, rgba(6,182,212,0.06) 0%, transparent 50%), var(--bg);
+  padding: 2rem;
+}
+.login-container {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+  max-width: 900px; width: 100%; align-items: center;
+}
+.login-brand { padding: 2rem 0; }
+.brand-logo {
+  display: flex; align-items: center; gap: 0.8rem; margin-bottom: 2rem;
+}
+.logo-icon {
+  width: 48px; height: 48px; background: var(--accent);
+  border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; font-weight: 800; color: #fff; font-family: var(--mono);
+}
+.brand-name { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
+.brand-tagline { font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
+.login-headline { font-size: 2.4rem; font-weight: 700; line-height: 1.2; margin-bottom: 1rem; }
+.login-headline span { color: var(--accent); }
+.login-sub { color: var(--muted); line-height: 1.6; font-size: 0.95rem; }
+.feature-list { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.feature-item { display: flex; align-items: center; gap: 0.7rem; font-size: 0.9rem; color: var(--muted); }
+.feature-dot  { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; flex-shrink: 0; }
+
+.login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; }
+.auth-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+.auth-tab {
+  padding: 0.6rem 1.2rem; cursor: pointer; font-weight: 500; font-size: 0.9rem;
+  color: var(--muted); border-bottom: 2px solid transparent; transition: all 0.2s;
+}
+.auth-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* =========================================
+   NAVBAR
+   ========================================= */
+.navbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 2rem; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-brand { display: flex; align-items: center; gap: 0.7rem; }
+.nav-logo { width: 36px; height: 36px; background: var(--accent); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-family: var(--mono); font-size: 1rem; }
+.nav-title { font-weight: 700; font-size: 1.1rem; }
+.nav-right { display: flex; align-items: center; gap: 1rem; }
+.nav-user { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; }
+.avatar { width: 34px; height: 34px; background: var(--accent); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: #fff; }
+
+/* =========================================
+   DASHBOARD
+   ========================================= */
+#dashboard-page { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { font-size: 1.8rem; font-weight: 700; }
+.page-header p  { color: var(--muted); margin-top: 0.3rem; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1.3rem; display: flex; flex-direction: column; gap: 0.4rem;
+}
+.stat-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.stat-value { font-size: 2rem; font-weight: 700; font-family: var(--mono); }
+.stat-sub   { font-size: 0.78rem; color: var(--muted); }
+
+.section-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; }
+.exams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+
+.exam-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1.5rem; transition: border-color 0.2s, transform 0.2s; cursor: pointer;
+}
+.exam-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.exam-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+.exam-title { font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.exam-meta  { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+.exam-meta-item { display: flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; color: var(--muted); }
+.exam-actions { margin-top: 1.2rem; display: flex; gap: 0.5rem; }
+
+/* =========================================
+   EXAM INSTRUCTIONS PAGE
+   ========================================= */
+#instructions-page { padding: 2rem; max-width: 900px; margin: 0 auto; }
+.instr-header { text-align: center; margin-bottom: 2rem; }
+.instr-header h1 { font-size: 1.7rem; font-weight: 700; }
+.instr-header p  { color: var(--muted); margin-top: 0.4rem; }
+.instr-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.5rem; margin: 1.5rem 0; }
+.instr-meta-box {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 1rem 1.5rem; text-align: center; min-width: 100px;
+}
+.instr-meta-val  { font-size: 1.5rem; font-weight: 700; font-family: var(--mono); color: var(--accent); }
+.instr-meta-lbl  { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.2rem; }
+.instr-list { list-style: none; }
+.instr-list li {
+  padding: 0.7rem 0; border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 0.7rem; font-size: 0.92rem;
+}
+.instr-list li:last-child { border-bottom: none; }
+.instr-num {
+  width: 24px; height: 24px; background: rgba(14,165,233,0.15); color: var(--accent);
+  border-radius: 50%; font-size: 0.75rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+}
+.agree-row { display: flex; align-items: center; gap: 0.6rem; margin-top: 1.5rem; }
+.agree-row input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+.instr-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+
+/* =========================================
+   EXAM PAGE
+   ========================================= */
+#exam-page { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+.exam-topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0.6rem 1.2rem; display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.exam-topbar-left { display: flex; align-items: center; gap: 1rem; }
+.exam-name { font-weight: 700; font-size: 1rem; }
+.section-tabs { display: flex; gap: 0.3rem; }
+.section-tab {
+  padding: 0.35rem 0.9rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600;
+  cursor: pointer; transition: all 0.15s; border: 1.5px solid var(--border); color: var(--muted);
+}
+.section-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.section-tab:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+.exam-timer-box {
+  background: var(--surface2); border: 1.5px solid var(--border); border-radius: 8px;
+  padding: 0.4rem 1rem; display: flex; align-items: center; gap: 0.5rem;
+}
+.timer-icon { font-size: 1rem; }
+.timer-val { font-family: var(--mono); font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+.timer-val.warning { color: var(--warning); animation: pulse 1s ease infinite; }
+.timer-val.danger  { color: var(--danger);  animation: pulse 0.5s ease infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+.exam-body { display: flex; flex: 1; overflow: hidden; }
+
+/* Question panel */
+.question-panel {
+  flex: 1; overflow-y: auto; padding: 1.5rem 2rem; display: flex; flex-direction: column; gap: 1.2rem;
+}
+.q-header { display: flex; align-items: center; justify-content: space-between; }
+.q-num { font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
+.q-marks { font-size: 0.78rem; }
+.q-text { font-size: 1rem; line-height: 1.6; background: var(--surface2); padding: 1.2rem; border-radius: 8px; border: 1px solid var(--border); }
+.q-img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+
+.options-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.option-item {
+  display: flex; align-items: center; gap: 0.9rem;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 0.8rem 1rem; cursor: pointer; transition: all 0.15s;
+}
+.option-item:hover { border-color: var(--accent); background: rgba(14,165,233,0.05); }
+.option-item.selected { border-color: var(--accent); background: rgba(14,165,233,0.1); }
+.option-radio {
+  width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s;
+}
+.option-item.selected .option-radio { border-color: var(--accent); background: var(--accent); }
+.option-item.selected .option-radio::after { content: ''; width: 6px; height: 6px; background: #fff; border-radius: 50%; }
+.option-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); font-family: var(--mono); width: 20px; }
+.option-text  { flex: 1; font-size: 0.92rem; line-height: 1.4; }
+
+.q-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+.mark-review-btn { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.9rem;
+  border-radius: 6px; border: 1.5px solid var(--warning); color: var(--warning); background: transparent;
+  font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+.mark-review-btn:hover, .mark-review-btn.active {
+  background: rgba(245,158,11,0.12); }
+.q-nav-btns { display: flex; gap: 0.5rem; margin-left: auto; }
+
+/* Question palette sidebar */
+.palette-sidebar {
+  width: 280px; border-left: 1px solid var(--border); background: var(--surface);
+  display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0;
+}
+.palette-header { padding: 1rem; border-bottom: 1px solid var(--border); }
+.palette-title { font-weight: 700; font-size: 0.9rem; }
+.palette-legend { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.7rem; }
+.legend-item { display: flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--muted); }
+.legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+.legend-dot.not-visited   { background: var(--surface2); border: 1px solid var(--border); }
+.legend-dot.answered      { background: var(--success); }
+.legend-dot.not-answered  { background: var(--danger); }
+.legend-dot.marked-review { background: var(--warning); }
+.legend-dot.answered-marked { background: var(--accent); }
+
+.palette-grid { padding: 1rem; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.4rem; overflow-y: auto; flex: 1; }
+.palette-btn {
+  aspect-ratio: 1; border-radius: 5px; border: none; font-size: 0.72rem; font-weight: 700;
+  cursor: pointer; transition: all 0.15s; background: var(--surface2); color: var(--muted);
+  font-family: var(--mono); display: flex; align-items: center; justify-content: center;
+}
+.palette-btn:hover { transform: scale(1.1); }
+.palette-btn.active    { box-shadow: 0 0 0 2px var(--white); }
+.palette-btn.answered  { background: var(--success); color: #fff; }
+.palette-btn.not-answered { background: var(--danger); color: #fff; }
+.palette-btn.marked    { background: var(--warning); color: #000; }
+.palette-btn.answered-marked { background: var(--accent); color: #fff; }
+
+.palette-footer { padding: 1rem; border-top: 1px solid var(--border); }
+.palette-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.8rem; }
+.palette-sum-item { background: var(--surface2); border-radius: 6px; padding: 0.5rem; text-align: center; }
+.palette-sum-val  { font-size: 1.1rem; font-weight: 700; font-family: var(--mono); }
+.palette-sum-lbl  { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; }
+
+/* =========================================
+   RESULT PAGE
+   ========================================= */
+#result-page { padding: 2rem; max-width: 900px; margin: 0 auto; }
+.result-hero { text-align: center; padding: 2.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 2rem; }
+.result-score-ring {
+  width: 140px; height: 140px; border-radius: 50%; margin: 0 auto 1.5rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 6px solid var(--success);
+}
+.result-score-ring.fail { border-color: var(--danger); }
+.result-pct   { font-size: 2.2rem; font-weight: 800; font-family: var(--mono); }
+.result-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.result-verdict { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+.result-verdict.pass { color: var(--success); }
+.result-verdict.fail { color: var(--danger); }
+.result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+.result-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 1.2rem; text-align: center;
+}
+.result-card-val { font-size: 1.8rem; font-weight: 800; font-family: var(--mono); }
+.result-card-lbl { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.3rem; }
+
+/* =========================================
+   PROFILE / HISTORY PAGE
+   ========================================= */
+#history-page { padding: 2rem; max-width: 900px; margin: 0 auto; }
+.history-table { width: 100%; border-collapse: collapse; }
+.history-table th {
+  text-align: left; padding: 0.8rem 1rem; font-size: 0.78rem; font-weight: 600;
+  color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border);
+}
+.history-table td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+.history-table tr:hover td { background: var(--surface2); }
+
+/* =========================================
+   ADMIN DASHBOARD
+   ========================================= */
+#admin-page { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+
+/* =========================================
+   MODAL
+   ========================================= */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 2rem; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto;
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.modal-title  { font-size: 1.2rem; font-weight: 700; }
+.modal-close  { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 1.3rem; padding: 0.2rem; }
+.modal-close:hover { color: var(--text); }
+
+/* =========================================
+   WARN BANNER (tab switch)
+   ========================================= */
+.warn-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 8000;
+  background: var(--danger); color: #fff; padding: 0.7rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 600; font-size: 0.9rem;
+}
+.warn-dismiss { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 0.3rem 0.7rem; border-radius: 4px; cursor: pointer; }
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+@media (max-width: 768px) {
+  .login-container { grid-template-columns: 1fr; gap: 2rem; }
+  .login-brand { display: none; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .palette-sidebar { width: 220px; }
+  .palette-grid { grid-template-columns: repeat(5, 1fr); }
+  .result-grid { grid-template-columns: repeat(2, 1fr); }
+  .exam-topbar { flex-wrap: wrap; gap: 0.5rem; }
+}
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .palette-sidebar { width: 200px; }
+  .question-panel { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- LOADING -->
+<div id="loading-overlay" class="hidden">
+  <div class="spinner"></div>
+</div>
+
+<!-- ================================================
+     PAGE: LOGIN
+     ================================================ -->
+<div id="login-page">
+  <div class="login-container">
+    <!-- Left brand panel -->
+    <div class="login-brand">
+      <div class="brand-logo">
+        <div class="logo-icon">ST</div>
+        <div>
+          <div class="brand-name">SkillTest Pro</div>
+          <div class="brand-tagline">// assessment.platform v2.4</div>
+        </div>
+      </div>
+      <div class="login-headline">Prove your <span>skills</span>.<br>Unlock your future.</div>
+      <p class="login-sub">A TCS iON-grade online assessment platform for colleges, corporates and competitive recruitment.</p>
+      <div class="feature-list">
+        <div class="feature-item"><div class="feature-dot"></div>Timed, proctored multi-section tests</div>
+        <div class="feature-item"><div class="feature-dot"></div>Question palette with review & skip</div>
+        <div class="feature-item"><div class="feature-dot"></div>Instant auto-evaluated results</div>
+        <div class="feature-item"><div class="feature-dot"></div>Section-wise performance analytics</div>
+        <div class="feature-item"><div class="feature-dot"></div>Live leaderboard & rank tracking</div>
+      </div>
+    </div>
+    <!-- Auth form -->
+    <div class="login-card">
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchTab('login')">Sign In</div>
+        <div class="auth-tab" onclick="switchTab('register')">Register</div>
+      </div>
+      <!-- Login form -->
+      <div id="login-form">
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="login-email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="Enter password" />
+          </div>
+          <button class="btn btn-primary w-full btn-lg mt-1" onclick="login()">Sign In →</button>
+          <p class="text-sm text-muted" style="text-align:center">Demo Admin: admin@skilltest.com / Admin@123</p>
+        </div>
+      </div>
+      <!-- Register form -->
+      <div id="register-form" class="hidden">
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="reg-name" placeholder="John Doe" />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="reg-email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Phone (optional)</label>
+            <input type="tel" id="reg-phone" placeholder="+91 9876543210" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="reg-password" placeholder="Min. 8 characters" />
+          </div>
+          <button class="btn btn-primary w-full btn-lg mt-1" onclick="register()">Create Account →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     NAVBAR (shown when logged in)
+     ================================================ -->
+<nav class="navbar hidden" id="main-navbar">
+  <div class="nav-brand">
+    <div class="nav-logo">ST</div>
+    <div class="nav-title">SkillTest Pro</div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost btn-sm" onclick="showPage('dashboard')">Dashboard</button>
+    <button class="btn btn-ghost btn-sm" onclick="showPage('history')">My Results</button>
+    <div id="admin-nav-btn" class="hidden">
+      <button class="btn btn-ghost btn-sm" onclick="showPage('admin')">Admin</button>
+    </div>
+    <div class="nav-user">
+      <div class="avatar" id="nav-avatar">U</div>
+      <span id="nav-username"></span>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- ================================================
+     PAGE: DASHBOARD
+     ================================================ -->
+<div id="dashboard-page" class="hidden">
+  <div style="max-width:1200px;margin:0 auto;padding:2rem;">
+    <div class="page-header">
+      <h1 id="dash-greeting">Welcome back! 👋</h1>
+      <p>Ready for your next challenge? Select an exam to begin.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Exams Taken</div>
+        <div class="stat-value" id="stat-taken">0</div>
+        <div class="stat-sub">total attempts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Best Score</div>
+        <div class="stat-value text-accent" id="stat-best">—</div>
+        <div class="stat-sub">percentage</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pass Rate</div>
+        <div class="stat-value text-success" id="stat-pass">—</div>
+        <div class="stat-sub">of attempts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rank</div>
+        <div class="stat-value text-warning" id="stat-rank">#—</div>
+        <div class="stat-sub">latest exam</div>
+      </div>
+    </div>
+
+    <!-- Exams list -->
+    <div class="section-title">Available Exams</div>
+    <div class="exams-grid" id="exams-grid">
+      <div class="text-muted text-sm">Loading exams...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     PAGE: INSTRUCTIONS
+     ================================================ -->
+<div id="instructions-page" class="hidden">
+  <div style="max-width:850px;margin:0 auto;padding:2rem;">
+    <div class="instr-header">
+      <div style="margin-bottom:0.5rem;"><span class="badge badge-blue" id="instr-category">Category</span></div>
+      <h1 id="instr-title">Exam Title</h1>
+      <p id="instr-desc" class="text-muted mt-1"></p>
+    </div>
+    <div class="instr-meta" id="instr-meta"></div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:0.8rem;">📋 Instructions</div>
+      <ol class="instr-list" id="instr-list"></ol>
+    </div>
+    <div class="card mt-2">
+      <div class="section-title" style="margin-bottom:0.8rem;">🎨 Question Legend</div>
+      <div class="palette-legend" style="gap:1rem;">
+        <div class="legend-item"><div class="legend-dot not-visited"></div> Not Visited</div>
+        <div class="legend-item"><div class="legend-dot answered"></div> Answered</div>
+        <div class="legend-item"><div class="legend-dot not-answered"></div> Not Answered</div>
+        <div class="legend-item"><div class="legend-dot marked-review"></div> Marked for Review</div>
+        <div class="legend-item"><div class="legend-dot answered-marked"></div> Answered & Marked</div>
+      </div>
+    </div>
+    <div class="agree-row mt-2">
+      <input type="checkbox" id="agree-check" />
+      <label for="agree-check" style="font-size:0.9rem;color:var(--text);cursor:pointer;">I have read all instructions and agree to the exam terms & conditions. I will not switch tabs or use unfair means.</label>
+    </div>
+    <div class="instr-actions">
+      <button class="btn btn-ghost" onclick="showPage('dashboard')">← Back</button>
+      <button class="btn btn-primary btn-lg" id="start-exam-btn" onclick="startExam()">Start Exam →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     PAGE: EXAM
+     ================================================ -->
+<div id="exam-page" class="hidden">
+  <!-- Top bar -->
+  <div class="exam-topbar">
+    <div class="exam-topbar-left">
+      <div class="exam-name" id="exam-top-name">Exam</div>
+      <div class="section-tabs" id="section-tabs"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <div class="exam-timer-box">
+        <span class="timer-icon">⏱</span>
+        <span class="timer-val" id="timer-display">00:00:00</span>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="confirmSubmit()">Submit Exam</button>
+    </div>
+  </div>
+
+  <!-- Body: question + palette -->
+  <div class="exam-body">
+    <!-- Question panel -->
+    <div class="question-panel" id="question-panel">
+      <div class="q-header">
+        <div>
+          <span class="q-num font-mono" id="q-num-display">Q.1 / 50</span>
+          <span class="badge badge-blue" id="q-section-badge" style="margin-left:0.5rem;"></span>
+        </div>
+        <div class="q-marks">
+          <span class="text-success text-sm">+<span id="q-marks-pos">2</span></span>
+          <span class="text-muted text-sm"> | </span>
+          <span class="text-danger text-sm">−<span id="q-marks-neg">0.5</span></span>
+        </div>
+      </div>
+      <div class="q-text" id="q-text">Loading question...</div>
+      <img class="q-img hidden" id="q-img" alt="Question image" />
+      <div class="options-list" id="options-list"></div>
+      <div class="q-actions">
+        <button class="mark-review-btn" id="mark-review-btn" onclick="toggleMarkReview()">
+          🔖 Mark for Review
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="clearAnswer()">Clear</button>
+        <div class="q-nav-btns">
+          <button class="btn btn-ghost btn-sm" onclick="prevQuestion()">← Prev</button>
+          <button class="btn btn-primary btn-sm" onclick="saveAndNext()">Save & Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Palette sidebar -->
+    <div class="palette-sidebar">
+      <div class="palette-header">
+        <div class="palette-title">Question Palette</div>
+        <div class="palette-legend">
+          <div class="legend-item"><div class="legend-dot not-visited"></div> Not Visited</div>
+          <div class="legend-item"><div class="legend-dot answered"></div> Answered</div>
+          <div class="legend-item"><div class="legend-dot not-answered"></div> Unanswered</div>
+          <div class="legend-item"><div class="legend-dot marked-review"></div> For Review</div>
+        </div>
+      </div>
+      <div class="palette-grid" id="palette-grid"></div>
+      <div class="palette-footer">
+        <div class="palette-summary">
+          <div class="palette-sum-item">
+            <div class="palette-sum-val text-success" id="pal-answered">0</div>
+            <div class="palette-sum-lbl">Answered</div>
+          </div>
+          <div class="palette-sum-item">
+            <div class="palette-sum-val text-danger" id="pal-unanswered">0</div>
+            <div class="palette-sum-lbl">Not Answered</div>
+          </div>
+          <div class="palette-sum-item">
+            <div class="palette-sum-val text-warning" id="pal-review">0</div>
+            <div class="palette-sum-lbl">For Review</div>
+          </div>
+          <div class="palette-sum-item">
+            <div class="palette-sum-val text-muted" id="pal-notvisited">0</div>
+            <div class="palette-sum-lbl">Not Visited</div>
+          </div>
+        </div>
+        <button class="btn btn-danger w-full" onclick="confirmSubmit()">🏁 Submit Exam</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     PAGE: RESULT
+     ================================================ -->
+<div id="result-page" class="hidden">
+  <div style="max-width:900px;margin:0 auto;padding:2rem;">
+    <div class="result-hero" id="result-hero">
+      <div class="result-score-ring" id="result-ring">
+        <div class="result-pct" id="result-pct">0%</div>
+        <div class="result-label">Score</div>
+      </div>
+      <div class="result-verdict" id="result-verdict">PASS</div>
+      <div style="color:var(--muted);font-size:0.9rem;" id="result-exam-name">Exam Name</div>
+      <div style="margin-top:1rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;" id="result-badges"></div>
+    </div>
+
+    <div class="result-grid" id="result-grid"></div>
+
+    <div class="card" id="section-breakdown" style="margin-bottom:1.5rem;">
+      <div class="section-title" style="margin-bottom:1rem;">📊 Section-wise Performance</div>
+      <table class="history-table" id="section-table">
+        <thead><tr>
+          <th>Section</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Score</th>
+        </tr></thead>
+        <tbody id="section-table-body"></tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="showPage('dashboard')">← Back to Dashboard</button>
+      <button class="btn btn-outline" onclick="showPage('history')">View All Results</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     PAGE: HISTORY
+     ================================================ -->
+<div id="history-page" class="hidden">
+  <div style="max-width:900px;margin:0 auto;padding:2rem;">
+    <div class="page-header">
+      <h1>My Results</h1>
+      <p>All your exam attempts and scores</p>
+    </div>
+    <div class="card">
+      <table class="history-table">
+        <thead><tr>
+          <th>#</th><th>Exam</th><th>Date</th><th>Score</th><th>%</th><th>Status</th><th>Rank</th><th></th>
+        </tr></thead>
+        <tbody id="history-tbody">
+          <tr><td colspan="8" class="text-muted text-sm" style="text-align:center;padding:2rem;">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     PAGE: ADMIN
+     ================================================ -->
+<div id="admin-page" class="hidden">
+  <div style="max-width:1200px;margin:0 auto;padding:2rem;">
+    <div class="page-header">
+      <h1>Admin Dashboard</h1>
+      <p>Platform overview and management</p>
+    </div>
+    <div class="stats-grid" id="admin-stats-grid" style="margin-bottom:2rem;"></div>
+    <div class="section-title">Recent Activity</div>
+    <div class="card">
+      <table class="history-table">
+        <thead><tr><th>Student</th><th>Exam</th><th>Started</th><th>Status</th></tr></thead>
+        <tbody id="admin-activity-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================
+     SUBMIT CONFIRMATION MODAL
+     ================================================ -->
+<div class="modal-overlay hidden" id="submit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🏁 Submit Exam?</div>
+      <button class="modal-close" onclick="document.getElementById('submit-modal').classList.add('hidden')">✕</button>
+    </div>
+    <div style="margin-bottom:1.5rem;">
+      <p style="margin-bottom:1rem;color:var(--muted);">You are about to submit your exam. This action cannot be undone.</p>
+      <div style="background:var(--surface2);border-radius:8px;padding:1rem;display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+        <div><span class="text-muted text-sm">Answered: </span><span class="text-success font-mono" id="modal-answered">0</span></div>
+        <div><span class="text-muted text-sm">Unanswered: </span><span class="text-danger font-mono" id="modal-unanswered">0</span></div>
+        <div><span class="text-muted text-sm">For Review: </span><span class="text-warning font-mono" id="modal-review">0</span></div>
+        <div><span class="text-muted text-sm">Not Visited: </span><span class="text-muted font-mono" id="modal-notvisited">0</span></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.8rem;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="document.getElementById('submit-modal').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-danger" onclick="submitExam()">Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURATION
+// ============================================================
+const API = 'http://localhost:5000/api';
+
+// ============================================================
+// STATE
+// ============================================================
+let token = localStorage.getItem('sas_token');
+let currentUser = JSON.parse(localStorage.getItem('sas_user') || 'null');
+let currentExam = null;
+let currentAttemptId = null;
+let examData = null;          // { exam, sections, time_remaining }
+let allQuestions = [];        // flat array of all questions
+let currentQIndex = 0;        // current question index in allQuestions
+let questionStates = {};      // { q_id: { status, selected_option, is_marked_review } }
+let timerInterval = null;
+let timeRemaining = 0;
+
+// ============================================================
+// INIT
+// ============================================================
+(async () => {
+    if (token && currentUser) {
+        showLoggedIn();
+        await showPage('dashboard');
+    }
+})();
+
+// ============================================================
+// AUTH HELPERS
+// ============================================================
+function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t, i) => t.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'register' && i === 1)));
+    document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+}
+
+async function login() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass  = document.getElementById('login-password').value;
+    if (!email || !pass) return toast('Please fill all fields', 'error');
+    loading(true);
+    try {
+        const data = await api('POST', '/auth/login', { email, password: pass });
+        token = data.token; currentUser = data.user;
+        localStorage.setItem('sas_token', token);
+        localStorage.setItem('sas_user', JSON.stringify(currentUser));
+        showLoggedIn(); await showPage('dashboard');
+        toast(`Welcome back, ${currentUser.full_name}!`, 'success');
+    } catch(e) { toast(e.message, 'error'); }
+    finally { loading(false); }
+}
+
+async function register() {
+    const name  = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const phone = document.getElementById('reg-phone').value.trim();
+    const pass  = document.getElementById('reg-password').value;
+    if (!name || !email || !pass) return toast('Please fill all required fields', 'error');
+    loading(true);
+    try {
+        const data = await api('POST', '/auth/register', { full_name: name, email, password: pass, phone });
+        token = data.token; currentUser = data.user;
+        localStorage.setItem('sas_token', token);
+        localStorage.setItem('sas_user', JSON.stringify(currentUser));
+        showLoggedIn(); await showPage('dashboard');
+        toast('Registration successful!', 'success');
+    } catch(e) { toast(e.message, 'error'); }
+    finally { loading(false); }
+}
+
+function logout() {
+    token = null; currentUser = null;
+    localStorage.removeItem('sas_token'); localStorage.removeItem('sas_user');
+    document.getElementById('main-navbar').classList.add('hidden');
+    hideAllPages();
+    document.getElementById('login-page').classList.remove('hidden');
+}
+
+function showLoggedIn() {
+    document.getElementById('login-page').classList.add('hidden');
+    document.getElementById('main-navbar').classList.remove('hidden');
+    document.getElementById('nav-username').textContent = currentUser.full_name;
+    document.getElementById('nav-avatar').textContent = currentUser.full_name[0].toUpperCase();
+    if (currentUser.role === 'admin') document.getElementById('admin-nav-btn').classList.remove('hidden');
+}
+
+// ============================================================
+// PAGE ROUTER
+// ============================================================
+function hideAllPages() {
+    ['login-page','dashboard-page','instructions-page','exam-page','result-page','history-page','admin-page']
+        .forEach(id => document.getElementById(id).classList.add('hidden'));
+}
+
+async function showPage(page, data) {
+    hideAllPages();
+    if (page === 'exam') {
+        document.getElementById('main-navbar').classList.add('hidden');
+    } else {
+        if (token) document.getElementById('main-navbar').classList.remove('hidden');
+    }
+    document.getElementById(page + '-page').classList.remove('hidden');
+    if (page === 'dashboard')    await loadDashboard();
+    if (page === 'history')      await loadHistory();
+    if (page === 'admin')        await loadAdmin();
+    if (page === 'instructions') loadInstructions(data);
+    if (page === 'result')       await loadResult(data);
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+async function loadDashboard() {
+    document.getElementById('dash-greeting').textContent = `Welcome back, ${currentUser.full_name.split(' ')[0]}! 👋`;
+    try {
+        const [exams, history] = await Promise.all([
+            api('GET', '/exams'),
+            api('GET', '/results/user/history').catch(() => [])
+        ]);
+        // Update stats
+        const taken = history.length;
+        const best  = taken ? Math.max(...history.map(h => h.percentage)).toFixed(1) + '%' : '—';
+        const passes = history.filter(h => h.pass_fail === 'PASS').length;
+        const passRate = taken ? Math.round(passes / taken * 100) + '%' : '—';
+        const latestRank = taken ? '#' + (history[0].rank_in_exam || '—') : '#—';
+        document.getElementById('stat-taken').textContent = taken;
+        document.getElementById('stat-best').textContent  = best;
+        document.getElementById('stat-pass').textContent  = passRate;
+        document.getElementById('stat-rank').textContent  = latestRank;
+        renderExams(exams);
+    } catch(e) { toast('Failed to load dashboard', 'error'); }
+}
+
+function renderExams(exams) {
+    const grid = document.getElementById('exams-grid');
+    if (!exams.length) { grid.innerHTML = '<p class="text-muted">No exams available.</p>'; return; }
+    grid.innerHTML = exams.map(e => `
+        <div class="exam-card" onclick="openExam(${e.exam_id})">
+            <div class="exam-card-header">
+                <div>
+                    <div class="exam-title">${e.title}</div>
+                    <div class="exam-meta">
+                        <div class="exam-meta-item">⏱ ${e.duration_minutes} min</div>
+                        <div class="exam-meta-item">📝 ${e.total_questions} Qs</div>
+                        <div class="exam-meta-item">🎯 ${e.total_marks} marks</div>
+                    </div>
+                </div>
+                <span class="badge ${e.difficulty === 'Easy' ? 'badge-green' : e.difficulty === 'Hard' ? 'badge-red' : 'badge-yellow'}">${e.difficulty}</span>
+            </div>
+            <p class="text-sm text-muted" style="line-height:1.5;">${(e.description || '').substring(0, 100)}${e.description?.length > 100 ? '...' : ''}</p>
+            <div class="exam-actions">
+                ${e.my_status === 'completed'
+                    ? `<span class="badge badge-green">✓ Completed</span>`
+                    : e.my_status === 'started'
+                    ? `<button class="btn btn-warning btn-sm" onclick="event.stopPropagation();openExam(${e.exam_id})">Resume</button>`
+                    : `<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openExam(${e.exam_id})">Start Test</button>`}
+                <span class="text-xs text-muted" style="margin-left:auto;">Pass: ${e.pass_marks}/${e.total_marks}</span>
+            </div>
+        </div>`).join('');
+}
+
+async function openExam(examId) {
+    loading(true);
+    try {
+        const exam = await api('GET', '/exams/' + examId);
+        currentExam = exam;
+        // Register if not registered
+        try { await api('POST', `/exams/${examId}/register`); } catch(e) { /* already registered */ }
+        showPage('instructions', exam);
+    } catch(e) { toast('Failed to load exam', 'error'); }
+    finally { loading(false); }
+}
+
+// ============================================================
+// INSTRUCTIONS
+// ============================================================
+function loadInstructions(exam) {
+    document.getElementById('instr-title').textContent = exam.title;
+    document.getElementById('instr-desc').textContent  = exam.description || '';
+    document.getElementById('instr-category').textContent = exam.category_name || 'Assessment';
+    document.getElementById('instr-meta').innerHTML = `
+        <div class="instr-meta-box"><div class="instr-meta-val">${exam.duration_minutes}</div><div class="instr-meta-lbl">Minutes</div></div>
+        <div class="instr-meta-box"><div class="instr-meta-val">${exam.total_questions}</div><div class="instr-meta-lbl">Questions</div></div>
+        <div class="instr-meta-box"><div class="instr-meta-val">${exam.total_marks}</div><div class="instr-meta-lbl">Max Marks</div></div>
+        <div class="instr-meta-box"><div class="instr-meta-val">${exam.pass_marks}</div><div class="instr-meta-lbl">Pass Marks</div></div>
+        <div class="instr-meta-box"><div class="instr-meta-val">${exam.sections?.length || 0}</div><div class="instr-meta-lbl">Sections</div></div>`;
+
+    const instructions = (exam.instructions || '').split('\n').filter(l => l.trim());
+    document.getElementById('instr-list').innerHTML = instructions.map((l, i) => `
+        <li><div class="instr-num">${i+1}</div><span>${l.replace(/^\d+\.\s*/, '')}</span></li>`).join('');
+
+    document.getElementById('agree-check').checked = false;
+}
+
+async function startExam() {
+    if (!document.getElementById('agree-check').checked) return toast('Please agree to the terms', 'error');
+    loading(true);
+    try {
+        const res = await api('POST', '/attempts/start', { exam_id: currentExam.exam_id });
+        currentAttemptId = res.attempt_id;
+        const data = await api('GET', `/attempts/${currentAttemptId}/questions`);
+        examData = data;
+        initExamInterface(data);
+        showPage('exam');
+    } catch(e) { toast(e.message || 'Failed to start exam', 'error'); }
+    finally { loading(false); }
+}
+
+// ============================================================
+// EXAM INTERFACE
+// ============================================================
+function initExamInterface(data) {
+    const { exam, sections, time_remaining } = data;
+    allQuestions = [];
+    questionStates = {};
+
+    // Flatten questions
+    sections.forEach(sec => {
+        sec.questions.forEach(q => {
+            allQuestions.push({ ...q, sectionName: sec.name });
+            const saved = q.saved_answer;
+            questionStates[q.question_id] = {
+                status: saved ? (saved.is_marked_review ? (saved.selected_option ? 'answered-marked' : 'marked') : 'answered') : 'not-visited',
+                selected_option: saved?.selected_option || null,
+                is_marked_review: saved?.is_marked_review || false,
+            };
+        });
+    });
+
+    // Topbar
+    document.getElementById('exam-top-name').textContent = exam.title;
+    setupSectionTabs(sections);
+    renderPalette();
+
+    // Timer
+    timeRemaining = time_remaining;
+    startTimer();
+
+    // Setup proctoring
+    setupProctoring();
+
+    // Show first question
+    currentQIndex = 0;
+    renderQuestion(0);
+}
+
+function setupSectionTabs(sections) {
+    const container = document.getElementById('section-tabs');
+    container.innerHTML = sections.map((s, i) => `
+        <div class="section-tab ${i === 0 ? 'active' : ''}" onclick="jumpToSection(${i})">${s.name}</div>`).join('');
+}
+
+function jumpToSection(sectionIndex) {
+    const section = examData.sections[sectionIndex];
+    const firstQ  = allQuestions.findIndex(q => q.section_id === section.section_id);
+    if (firstQ >= 0) renderQuestion(firstQ);
+}
+
+function renderQuestion(index) {
+    currentQIndex = index;
+    const q = allQuestions[index];
+    if (!q) return;
+
+    // Mark as 'not-answered' if was 'not-visited'
+    if (questionStates[q.question_id].status === 'not-visited') {
+        questionStates[q.question_id].status = 'not-answered';
+    }
+
+    // Update UI
+    document.getElementById('q-num-display').textContent = `Q.${index + 1} / ${allQuestions.length}`;
+    document.getElementById('q-section-badge').textContent = q.sectionName;
+    document.getElementById('q-marks-pos').textContent = q.marks;
+    document.getElementById('q-marks-neg').textContent  = q.negative_marks;
+    document.getElementById('q-text').textContent = q.question_text;
+
+    // Image
+    const imgEl = document.getElementById('q-img');
+    if (q.image_url) { imgEl.src = q.image_url; imgEl.classList.remove('hidden'); }
+    else imgEl.classList.add('hidden');
+
+    // Options
+    const state = questionStates[q.question_id];
+    const optHtml = q.options.map(opt => `
+        <div class="option-item ${state.selected_option == opt.option_id ? 'selected' : ''}"
+             onclick="selectOption(${q.question_id}, ${opt.option_id})">
+            <div class="option-radio"></div>
+            <span class="option-label">${String.fromCharCode(64 + opt.display_order)}</span>
+            <span class="option-text">${opt.option_text}</span>
+        </div>`).join('');
+    document.getElementById('options-list').innerHTML = optHtml;
+
+    // Mark review button
+    const mrBtn = document.getElementById('mark-review-btn');
+    mrBtn.classList.toggle('active', state.is_marked_review);
+    mrBtn.textContent = state.is_marked_review ? '🔖 Marked for Review' : '🔖 Mark for Review';
+
+    // Update section tab highlight
+    const sectionIdx = examData.sections.findIndex(s => s.section_id === q.section_id);
+    document.querySelectorAll('.section-tab').forEach((t, i) => t.classList.toggle('active', i === sectionIdx));
+
+    renderPalette();
+    updatePaletteSummary();
+}
+
+function selectOption(questionId, optionId) {
+    const state = questionStates[questionId];
+    state.selected_option = optionId;
+    state.status = state.is_marked_review ? 'answered-marked' : 'answered';
+    // Re-render options
+    const q = allQuestions.find(q => q.question_id === questionId);
+    document.getElementById('options-list').querySelectorAll('.option-item').forEach((el, i) => {
+        el.classList.toggle('selected', q.options[i].option_id == optionId);
+    });
+    renderPalette(); updatePaletteSummary();
+}
+
+function clearAnswer() {
+    const q = allQuestions[currentQIndex];
+    questionStates[q.question_id].selected_option = null;
+    questionStates[q.question_id].status = questionStates[q.question_id].is_marked_review ? 'marked' : 'not-answered';
+    renderQuestion(currentQIndex);
+}
+
+function toggleMarkReview() {
+    const q = allQuestions[currentQIndex];
+    const state = questionStates[q.question_id];
+    state.is_marked_review = !state.is_marked_review;
+    if (state.selected_option) state.status = state.is_marked_review ? 'answered-marked' : 'answered';
+    else state.status = state.is_marked_review ? 'marked' : 'not-answered';
+    renderQuestion(currentQIndex);
+}
+
+async function saveAndNext() {
+    await saveCurrentAnswer();
+    if (currentQIndex < allQuestions.length - 1) renderQuestion(currentQIndex + 1);
+    else toast('You are on the last question', 'info');
+}
+
+async function prevQuestion() {
+    await saveCurrentAnswer();
+    if (currentQIndex > 0) renderQuestion(currentQIndex - 1);
+}
+
+async function saveCurrentAnswer() {
+    const q = allQuestions[currentQIndex];
+    const state = questionStates[q.question_id];
+    try {
+        await api('POST', `/attempts/${currentAttemptId}/answer`, {
+            question_id: q.question_id,
+            selected_option: state.selected_option,
+            is_marked_review: state.is_marked_review,
+        });
+    } catch(e) { /* silent fail, answer is in memory */ }
+}
+
+// ============================================================
+// PALETTE
+// ============================================================
+function renderPalette() {
+    const grid = document.getElementById('palette-grid');
+    grid.innerHTML = allQuestions.map((q, i) => {
+        const state = questionStates[q.question_id];
+        const cls = state.status === 'answered' ? 'answered'
+                  : state.status === 'not-answered' ? 'not-answered'
+                  : state.status === 'marked' ? 'marked'
+                  : state.status === 'answered-marked' ? 'answered-marked' : '';
+        return `<button class="palette-btn ${cls} ${i === currentQIndex ? 'active' : ''}" onclick="jumpToQuestion(${i})">${i+1}</button>`;
+    }).join('');
+}
+
+function jumpToQuestion(index) {
+    saveCurrentAnswer();
+    renderQuestion(index);
+}
+
+function updatePaletteSummary() {
+    const states = Object.values(questionStates);
+    document.getElementById('pal-answered').textContent   = states.filter(s => s.status === 'answered' || s.status === 'answered-marked').length;
+    document.getElementById('pal-unanswered').textContent = states.filter(s => s.status === 'not-answered').length;
+    document.getElementById('pal-review').textContent     = states.filter(s => s.status === 'marked' || s.status === 'answered-marked').length;
+    document.getElementById('pal-notvisited').textContent = states.filter(s => s.status === 'not-visited').length;
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        const h = Math.floor(timeRemaining / 3600);
+        const m = Math.floor((timeRemaining % 3600) / 60);
+        const s = timeRemaining % 60;
+        const display = `${pad(h)}:${pad(m)}:${pad(s)}`;
+        const el = document.getElementById('timer-display');
+        el.textContent = display;
+        el.className = 'timer-val' + (timeRemaining <= 60 ? ' danger' : timeRemaining <= 300 ? ' warning' : '');
+        if (timeRemaining <= 0) { clearInterval(timerInterval); autoSubmit(); }
+    }, 1000);
+}
+const pad = n => String(n).padStart(2, '0');
+
+async function autoSubmit() {
+    toast('Time is up! Submitting automatically...', 'info');
+    await submitExam(true);
+}
+
+// ============================================================
+// SUBMIT
+// ============================================================
+function confirmSubmit() {
+    const states = Object.values(questionStates);
+    document.getElementById('modal-answered').textContent   = states.filter(s => s.status === 'answered' || s.status === 'answered-marked').length;
+    document.getElementById('modal-unanswered').textContent = states.filter(s => s.status === 'not-answered').length;
+    document.getElementById('modal-review').textContent     = states.filter(s => s.status === 'marked' || s.status === 'answered-marked').length;
+    document.getElementById('modal-notvisited').textContent = states.filter(s => s.status === 'not-visited').length;
+    document.getElementById('submit-modal').classList.remove('hidden');
+}
+
+async function submitExam(auto = false) {
+    document.getElementById('submit-modal').classList.add('hidden');
+    clearInterval(timerInterval);
+    loading(true);
+    try {
+        // Save all unanswered (auto-save all states)
+        await Promise.allSettled(allQuestions.map(q => {
+            const state = questionStates[q.question_id];
+            return api('POST', `/attempts/${currentAttemptId}/answer`, {
+                question_id: q.question_id,
+                selected_option: state.selected_option,
+                is_marked_review: state.is_marked_review,
+            });
+        }));
+        const res = await api('POST', `/attempts/${currentAttemptId}/submit`);
+        document.getElementById('main-navbar').classList.remove('hidden');
+        await showPage('result', { attempt_id: currentAttemptId });
+    } catch(e) { toast('Failed to submit: ' + e.message, 'error'); }
+    finally { loading(false); }
+}
+
+// ============================================================
+// RESULT PAGE
+// ============================================================
+async function loadResult(data) {
+    try {
+        const result = await api('GET', `/results/${data.attempt_id}`);
+        const isPassed = result.pass_fail === 'PASS';
+
+        document.getElementById('result-pct').textContent = result.percentage?.toFixed(1) + '%';
+        document.getElementById('result-ring').className = 'result-score-ring' + (isPassed ? '' : ' fail');
+        document.getElementById('result-verdict').textContent = result.pass_fail;
+        document.getElementById('result-verdict').className = 'result-verdict ' + (isPassed ? 'pass' : 'fail');
+        document.getElementById('result-exam-name').textContent = result.exam_title;
+
+        document.getElementById('result-badges').innerHTML = [
+            `<span class="badge ${isPassed ? 'badge-green' : 'badge-red'}">${result.pass_fail}</span>`,
+            result.rank_in_exam ? `<span class="badge badge-blue">Rank #${result.rank_in_exam}</span>` : '',
+            `<span class="badge badge-yellow">${result.total_score} / ${result.max_score} Marks</span>`,
+        ].join('');
+
+        document.getElementById('result-grid').innerHTML = [
+            { val: result.total_questions, lbl: 'Total Questions', color: '' },
+            { val: result.attempted,       lbl: 'Attempted',       color: 'text-accent' },
+            { val: result.correct,         lbl: 'Correct',         color: 'text-success' },
+            { val: result.wrong,           lbl: 'Wrong',           color: 'text-danger' },
+            { val: result.skipped,         lbl: 'Skipped',         color: 'text-warning' },
+            { val: result.rank_in_exam ? '#' + result.rank_in_exam : '—', lbl: 'Rank', color: 'text-accent' },
+        ].map(({ val, lbl, color }) => `
+            <div class="result-card">
+                <div class="result-card-val ${color}">${val ?? '—'}</div>
+                <div class="result-card-lbl">${lbl}</div>
+            </div>`).join('');
+
+        if (result.section_scores?.length) {
+            document.getElementById('section-table-body').innerHTML = result.section_scores.map(s => `
+                <tr>
+                    <td>${s.section_name}</td>
+                    <td>${s.attempted}</td>
+                    <td class="text-success">${s.correct}</td>
+                    <td class="text-danger">${s.wrong}</td>
+                    <td class="text-accent font-mono">${s.score}</td>
+                </tr>`).join('');
+        } else {
+            document.getElementById('section-breakdown').classList.add('hidden');
+        }
+    } catch(e) { toast('Failed to load result', 'error'); }
+}
+
+// ============================================================
+// HISTORY
+// ============================================================
+async function loadHistory() {
+    try {
+        const history = await api('GET', '/results/user/history');
+        const tbody = document.getElementById('history-tbody');
+        if (!history.length) { tbody.innerHTML = '<tr><td colspan="8" class="text-muted text-sm" style="text-align:center;padding:2rem;">No attempts yet</td></tr>'; return; }
+        tbody.innerHTML = history.map((h, i) => `
+            <tr>
+                <td class="text-muted font-mono">${i+1}</td>
+                <td>${h.exam_title}</td>
+                <td class="text-muted text-sm">${new Date(h.start_time).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })}</td>
+                <td class="font-mono">${h.total_score} / ${h.max_score}</td>
+                <td class="font-mono">${parseFloat(h.percentage).toFixed(1)}%</td>
+                <td><span class="badge ${h.pass_fail === 'PASS' ? 'badge-green' : 'badge-red'}">${h.pass_fail}</span></td>
+                <td>${h.rank_in_exam ? '#' + h.rank_in_exam : '—'}</td>
+                <td><button class="btn btn-ghost btn-sm" onclick="showPage('result', { attempt_id: ${h.attempt_id} })">View</button></td>
+            </tr>`).join('');
+    } catch(e) { toast('Failed to load history', 'error'); }
+}
+
+// ============================================================
+// ADMIN
+// ============================================================
+async function loadAdmin() {
+    if (currentUser.role !== 'admin') return;
+    try {
+        const dash = await api('GET', '/admin/dashboard');
+        const { stats, recent_attempts } = dash;
+        document.getElementById('admin-stats-grid').innerHTML = [
+            { val: stats.total_students, lbl: 'Total Students' },
+            { val: stats.active_exams,   lbl: 'Active Exams' },
+            { val: stats.total_attempts, lbl: 'Total Attempts' },
+            { val: stats.completed,      lbl: 'Completed' },
+        ].map(({ val, lbl }) => `
+            <div class="stat-card"><div class="stat-label">${lbl}</div><div class="stat-value">${val}</div></div>`).join('');
+
+        document.getElementById('admin-activity-tbody').innerHTML = recent_attempts.map(a => `
+            <tr>
+                <td>${a.full_name}</td>
+                <td>${a.title}</td>
+                <td class="text-muted text-sm">${new Date(a.start_time).toLocaleString('en-IN')}</td>
+                <td><span class="badge ${a.status === 'submitted' ? 'badge-green' : a.status === 'in_progress' ? 'badge-yellow' : 'badge-blue'}">${a.status}</span></td>
+            </tr>`).join('');
+    } catch(e) { toast('Failed to load admin data', 'error'); }
+}
+
+// ============================================================
+// PROCTORING
+// ============================================================
+function setupProctoring() {
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && currentAttemptId) {
+            api('POST', `/attempts/${currentAttemptId}/proctor`, { event_type: 'tab_switch', description: 'User switched tab/window' });
+            showWarnBanner('⚠ Tab switching detected! This has been logged. Multiple violations may lead to disqualification.');
+        }
+    });
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('copy', e => {
+        if (currentAttemptId) api('POST', `/attempts/${currentAttemptId}/proctor`, { event_type: 'copy_paste', description: 'Copy attempt' });
+    });
+}
+
+function showWarnBanner(msg) {
+    const existing = document.querySelector('.warn-banner');
+    if (existing) existing.remove();
+    const el = document.createElement('div');
+    el.className = 'warn-banner';
+    el.innerHTML = `<span>${msg}</span><button class="warn-dismiss" onclick="this.parentElement.remove()">Dismiss</button>`;
+    document.body.prepend(el);
+    setTimeout(() => el.remove(), 6000);
+}
+
+// ============================================================
+// API HELPER
+// ============================================================
+async function api(method, path, body) {
+    const opts = {
+        method,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(API + path, opts);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+}
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function loading(show) {
+    document.getElementById('loading-overlay').classList.toggle('hidden', !show);
+}
+
+function toast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
+    el.innerHTML = `<span style="font-weight:700;">${icon}</span><span>${msg}</span>`;
+    document.getElementById('toast-container').appendChild(el);
+    setTimeout(() => { el.style.animation = 'fadeOut 0.3s forwards'; setTimeout(() => el.remove(), 300); }, 3500);
+}
+</script>
+</body>
+</html>
